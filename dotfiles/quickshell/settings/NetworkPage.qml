@@ -4,6 +4,7 @@
 // isn't the first thing you read.
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.common
 import qs.panels
 import qs.services
@@ -12,7 +13,58 @@ Column {
     id: page
     spacing: Theme.spaceXl
 
-    Component.onCompleted: Firewall.refresh()
+    Component.onCompleted: {
+        Firewall.refresh();
+        readVpns();
+    }
+
+    // ---- VPNs (scripts/vpn.py) ----
+    property var vpns: null
+    property string busyVpn: ""          // the uuid being changed
+    property string forgetting: ""       // the uuid whose bin was pressed once
+    function readVpns() {
+        vpnList.running = true;
+    }
+    function vpn(argv, uuid, what) {
+        busyVpn = uuid;
+        Commands.run(["nmcli", "connection"].concat(argv, ["uuid", uuid]), what, () => {
+            page.busyVpn = "";
+            page.readVpns();
+        });
+    }
+    Process {
+        id: vpnList
+        command: [Paths.script("vpn.py"), "list"]
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() !== "")
+                page.vpns = JSON.parse(text)
+        }
+        stderr: StdioCollector {
+            onStreamFinished: if (text.trim() !== "")
+                Commands.report("Reading the VPNs", Commands.lastLine(text))
+        }
+    }
+    Process {
+        id: vpnImport
+        command: [Paths.script("vpn.py"), "import"]
+        // The file chooser is another window: Settings stays open meanwhile.
+        onRunningChanged: ShellState.settingsWaiting = running
+        Component.onDestruction: ShellState.settingsWaiting = false
+        stderr: StdioCollector {
+            id: importError
+        }
+        // 1 is "cancelled".
+        onExited: code => {
+            if (code > 1)
+                Commands.report("Adding the VPN", Commands.lastLine(importError.text) || `vpn.py ended with code ${code}.`);
+            page.readVpns();
+        }
+    }
+    Timer {
+        interval: 3000
+        running: page.forgetting !== ""
+        onTriggered: page.forgetting = ""
+    }
 
     // What a name stands for, for people.
     function describe(what) {
@@ -49,6 +101,54 @@ Column {
     }
 
     Wired { visible: Net.wired !== null && !Net.cable }
+
+    Section {
+        title: "VPN"
+        Repeater {
+            model: page.vpns ?? []
+            SettingRow {
+                id: tunnel
+                required property var modelData
+                readonly property bool confirm: page.forgetting === modelData.uuid
+                icon: modelData.active ? "network-vpn-symbolic" : "network-vpn-disconnected-symbolic"
+                title: modelData.name
+                subtitle: (modelData.active ? "Connected" : "Off") + (modelData.type === "wireguard" ? " · WireGuard" : "")
+                PillButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    danger: true
+                    icon: tunnel.confirm ? "" : "user-trash-symbolic"
+                    text: tunnel.confirm ? "Remove?" : ""
+                    tip: tunnel.confirm ? "" : "Remove"
+                    interactive: page.busyVpn === ""
+                    onClicked: {
+                        if (!tunnel.confirm) {
+                            page.forgetting = tunnel.modelData.uuid;
+                            return;
+                        }
+                        page.forgetting = "";
+                        page.vpn(["delete"], tunnel.modelData.uuid, "Removing " + tunnel.modelData.name);
+                    }
+                }
+                ToggleSwitch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: tunnel.modelData.active
+                    enabled: page.busyVpn === ""
+                    onToggled: page.vpn([checked ? "down" : "up"], tunnel.modelData.uuid, (checked ? "Disconnecting " : "Connecting ") + tunnel.modelData.name)
+                }
+            }
+        }
+        SettingRow {
+            icon: "list-add-symbolic"
+            title: "Add a WireGuard VPN"
+            subtitle: "From the .conf file your provider or server gives you."
+            PillButton {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Import…"
+                busy: vpnImport.running
+                onClicked: vpnImport.running = true
+            }
+        }
+    }
 
     Section {
         title: "Firewall"
@@ -128,7 +228,7 @@ Column {
         SettingRow {
             icon: "utilities-terminal-symbolic"
             title: "Advanced settings"
-            subtitle: "VPNs, hidden networks, fixed addresses: NetworkManager's own tool, in the terminal."
+            subtitle: "Other VPNs, hidden networks, fixed addresses: NetworkManager's own tool, in the terminal."
             PillButton {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Open nmtui"

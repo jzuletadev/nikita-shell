@@ -3,11 +3,14 @@
 #
 # Prints the address of the window under the pointer (the one in front, on the
 # workspace showing on that monitor), or nothing if the pointer is over the bare
-# desktop, or "self" when the window in front is Settings itself. Settings uses it to
-# tell "clicked another window" from "clicked nothing" (or from the focus moving by
-# itself, when windows come back).
+# desktop, or "self" when the window in front is titled like the argument. The shell's
+# windows (common/MenuWindow.qml) use it to tell "clicked another window" from
+# "clicked nothing" (or from the focus moving by itself, when windows come back).
+#
+#   pointer-target.py TITLE
 import json
 import subprocess
+import sys
 
 
 def hypr(what):
@@ -28,4 +31,4 @@ under = [c for c in hypr("clients")
 # In front: floating over tiled, then the most recently focused.
 under.sort(key=lambda c: (not c["floating"], c["focusHistoryID"]))
 if under:
-    print("self" if under[0]["title"] == "Settings" else under[0]["address"])
+    print("self" if sys.argv[1:] == [under[0]["title"]] else under[0]["address"])

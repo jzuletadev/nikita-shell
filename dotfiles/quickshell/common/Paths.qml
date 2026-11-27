@@ -23,6 +23,10 @@ Singleton {
     readonly property string wallpapers: home + "/Pictures/wallpapers"
     readonly property string music: home + "/Music"
 
+    function font(file) {
+        return "file://" + repo + "/assets/fonts/" + file;
+    }
+
     function script(name) {
         return repo + "/scripts/" + name;
     }

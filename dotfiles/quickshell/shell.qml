@@ -5,6 +5,7 @@
 
 import QtQuick
 import Quickshell
+import qs.clock
 import qs.lock
 import qs.music
 import qs.services
@@ -16,7 +17,7 @@ ShellRoot {
     // notification server has to claim its bus name, the clipboard history has to
     // start listening, and the battery and the system notices have to speak while
     // nothing shows them.
-    readonly property var preload: [Notifs.history, ClipHistory.entries, Battery.pct, SystemNotices.categories]
+    readonly property var preload: [Notifs.history, ClipHistory.entries, Battery.pct, SystemNotices.categories, Clocks.alarms]
 
     Variants {
         model: Quickshell.screens
@@ -35,6 +36,12 @@ ShellRoot {
         active: ShellState.musicOpen
 
         MusicWindow {}
+    }
+
+    LazyLoader {
+        active: ShellState.clockOpen
+
+        ClockWindow {}
     }
 
     LazyLoader {

@@ -3,7 +3,7 @@
 // One monitor of the lock screen, and of the login screen (GreeterView): a card
 // over the blurred wallpaper, a hexagon standing like the logo's: the picture (else
 // the initial) in its top point, the rocket in the bottom one. Each typed character
-// shows as a ShapeMark. Everything else is in the
+// shows as a ShapeMark (circle, square, cross, triangle). Everything else is in the
 // card's foot: the battery, `footer`, and sleep, restart and shut down, so nobody is
 // stuck here. `ctx` is a LockContext or a GreeterContext.
 import QtQuick
@@ -302,6 +302,7 @@ Item {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: view.greeting + ", " + view.ctx.name
+                font.family: Theme.titleFamily
                 font.pixelSize: Theme.textTitle
                 color: Theme.muted
             }
@@ -318,6 +319,7 @@ Item {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: Qt.formatDate(view.now, "dddd  •  d MMMM").toUpperCase()
+                font.family: Theme.titleFamily
                 font.pixelSize: Theme.textLabel
                 font.weight: Font.DemiBold
                 font.letterSpacing: 2
@@ -426,6 +428,7 @@ Item {
                                 ShapeMark {
                                     id: shapeMark
                                     anchors.centerIn: parent
+                                    index: markCell.index
                                     color: Theme.fg
                                     stroke: 2
                                     scale: 0

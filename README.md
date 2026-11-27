@@ -67,6 +67,7 @@ cd ~/nikita-shell && git pull
 | `SUPER + R` | Record the monitor; `+ SHIFT` a region, `+ ALT` with its sound. Again to stop |
 | `SUPER + N` | Do not disturb on/off (notifications wait in the top-right corner) |
 | `SUPER + SHIFT + C` | Pick a color from the screen (copied) |
+| `SUPER + SHIFT + T` | Copy the text in a region of the screen (Spanish and English) |
 
 The panels open when the pointer touches a screen edge or corner.
 
@@ -89,7 +90,7 @@ Touchpad gestures, by default (Settings → Mouse & touchpad changes any of them
 | 4 | Focus the window on the left / right | Volume, following your fingers (up louder, down quieter) | ← | Show all panels / lock the screen |
 
 Safety: a firewall lets nothing in except what you allow (Settings → Network; SSH stays allowed if sshd runs),
-and on a btrfs root a snapshot is kept before and after every update (Settings → About). If the panels ever
+and on a btrfs root a snapshot is kept before and after every update (Settings → Backup). If the panels ever
 crash, systemd brings them back.
 
 ## If something goes wrong

@@ -144,7 +144,8 @@ local function env(name, value)
     hl.env(name, value)
     session_env[#session_env + 1] = name
 end
-env("XCURSOR_SIZE", "20")
+-- Settings → Accessibility → Pointer size.
+env("XCURSOR_SIZE", tostring(math.floor(tonumber(user.cursor_size) or 20)))
 env("EDITOR", "nvim")
 env("VISUAL", "nvim")
 
@@ -324,7 +325,7 @@ hl.config({
 hl.window_rule({
     match = {
         class = "^org\\.quickshell$",
-        title = "^(Settings|Music|Login screen \\(preview\\))$",
+        title = "^(Settings|Music|Clock|Login screen \\(preview\\))$",
     },
     float = true,
     center = true,
@@ -449,6 +450,7 @@ bind("screenshot-region", mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(scripts .. 
 bind("screenshot-window", mainMod .. " + CTRL + S", hl.dsp.exec_cmd(scripts .. "/screenshot.sh window"), { description = "Screenshot of the window (saved + copied)" })
 bind("screenshot-annotate", mainMod .. " + ALT + S", hl.dsp.exec_cmd(scripts .. "/screenshot.sh annotate"), { description = "Screenshot of a region to annotate (Satty)" })
 bind("color-pick", mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(scripts .. "/color-pick.sh"), { description = "Pick a color from the screen (copied)" })
+bind("ocr", mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(scripts .. "/ocr.sh"), { description = "Copy the text in a region" })
 
 -- R as S is for screenshots: alone the monitor, SHIFT a region, ALT the extra (here,
 -- the sound). Any of them stops a recording that is running.

@@ -154,6 +154,15 @@ Singleton {
         Prefs.set("reduceMotion", on);
         apply.restart();
     }
+    // Live in Hyprland and GTK; apps already open may keep the old size.
+    function setCursorSize(size) {
+        Prefs.set("cursorSize", size);
+        apply.restart();
+        const what = "Changing the pointer size";
+        Commands.run(["hyprctl", "setcursor", "default", String(size)], what);
+        Commands.run(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", String(size)], what);
+        Commands.run(["systemctl", "--user", "set-environment", "XCURSOR_SIZE=" + size], what);
+    }
     function setInput(name, value) {
         const m = Object.assign({}, Prefs.hyprInput);
         if (value === undefined)
@@ -270,6 +279,8 @@ Singleton {
             out.push("    devices = { " + touchpads.map(n => "{ name = " + quote(n) + ", sensitivity = " + literal("float", speed) + " }").join(", ") + " },");
         if (Prefs.reduceMotion)
             out.push("    animations = false,");
+        if (Prefs.cursorSize !== 20)
+            out.push("    cursor_size = " + Prefs.cursorSize + ",");
         // shortcuts
         const keys = Object.keys(Prefs.shortcutKeys).filter(id => /^[a-z0-9-]+$/.test(id) && typeof Prefs.shortcutKeys[id] === "string");
         if (keys.length > 0)

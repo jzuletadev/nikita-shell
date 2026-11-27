@@ -54,6 +54,7 @@ Rectangle {
         selectionColor: Theme.accent
         selectedTextColor: Theme.accentText
         font.family: Theme.fontFamily
+        font.variableAxes: ({ "wght": Font.Normal })
         font.pixelSize: Theme.textLarge
         clip: true
         echoMode: c.secret && !c.revealed ? TextInput.Password : TextInput.Normal

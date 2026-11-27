@@ -17,4 +17,9 @@ Singleton {
     readonly property int lightStyle: 0xF05A8
     // Settings: a gear (Adwaita's is a wrench and a screwdriver).
     readonly property int settings: 0xF0493
+    // The Clock window's: an hourglass, an alarm clock, a stopwatch and a bell.
+    readonly property int timer: 0xF051F
+    readonly property int alarm: 0xF0020
+    readonly property int stopwatch: 0xF051B
+    readonly property int reminder: 0xF009C
 }

@@ -127,6 +127,7 @@ Scope {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: "Authentication required"
+                    font.family: Theme.titleFamily
                     font.pixelSize: Theme.textHeading
                     font.weight: Font.DemiBold
                 }

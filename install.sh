@@ -181,6 +181,8 @@ else
 fi
 
 step "Services"
+note "printing: CUPS and Avahi, and .local names in /etc/nsswitch.conf"
+run sudo "$REPO/scripts/printers.sh" setup
 # NetworkManager drives Wi-Fi through iwd; the desktop's Wi-Fi panel talks to NetworkManager.
 echo "+ write /etc/NetworkManager/conf.d/wifi-backend.conf (wifi.backend=iwd)"
 if ! (( DRY )); then

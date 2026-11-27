@@ -271,67 +271,6 @@ Column {
     readonly property int daysInMonth: new Date(dYear, dMonth, 0).getDate()
     onDaysInMonthChanged: if (dDay > daysInMonth) dDay = daysInMonth
 
-    component Stepper: Column {
-        id: st
-        property string label
-        property int value
-        property int from
-        property int to
-        property int digits: 2
-        property var names: []          // words instead of numbers (AM/PM)
-        signal moved(int v)
-
-        function step(d) {
-            const span = to - from + 1;
-            moved(from + ((value - from + d) % span + span) % span);
-        }
-
-        width: 76
-        spacing: Theme.spaceXs
-
-        PillButton {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 44
-            height: 28
-            flat: true
-            icon: "pan-up-symbolic"
-            iconSize: 14
-            interactive: !page.ntp
-            onClicked: st.step(1)
-        }
-        Rectangle {
-            width: parent.width
-            height: 50
-            radius: Theme.radiusM
-            color: Theme.alpha(Theme.fg, 0.05)
-            StyledText {
-                anchors.centerIn: parent
-                text: st.names.length > 0 ? st.names[st.value - st.from] : String(st.value).padStart(st.digits, "0")
-                font.pixelSize: st.names.length > 0 ? 20 : 24
-                font.weight: Font.DemiBold
-                font.features: { "tnum": 1 }
-                color: page.ntp ? Theme.dim : Theme.fg
-            }
-        }
-        PillButton {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 44
-            height: 28
-            flat: true
-            icon: "pan-down-symbolic"
-            iconSize: 14
-            interactive: !page.ntp
-            onClicked: st.step(-1)
-        }
-        StyledText {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: st.label
-            color: Theme.muted
-            font.pixelSize: Theme.textSmall
-        }
-    }
-
     Section {
         title: "Set by hand"
         note: page.ntp ? "Automatic time is on: turn it off above to set the date and time yourself." : "The arrows or the mouse wheel move each part. Set applies it."
@@ -341,12 +280,13 @@ Column {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: Theme.spaceM
 
-            Stepper { label: "Day"; value: page.dDay; from: 1; to: page.daysInMonth; onMoved: v => page.dDay = v }
-            Stepper { label: "Month"; value: page.dMonth; from: 1; to: 12; onMoved: v => page.dMonth = v }
-            Stepper { label: "Year"; value: page.dYear; from: 2000; to: 2099; digits: 4; width: 92; onMoved: v => page.dYear = v }
+            Stepper { live: !page.ntp; label: "Day"; value: page.dDay; from: 1; to: page.daysInMonth; onMoved: v => page.dDay = v }
+            Stepper { live: !page.ntp; label: "Month"; value: page.dMonth; from: 1; to: 12; onMoved: v => page.dMonth = v }
+            Stepper { live: !page.ntp; label: "Year"; value: page.dYear; from: 2000; to: 2099; digits: 4; width: 92; onMoved: v => page.dYear = v }
             Item { width: 14; height: 1 }
             // The draft keeps 0-23 on a 12-hour clock too.
             Stepper {
+                live: !page.ntp
                 label: "Hour"
                 value: Prefs.clock24h ? page.dHour : (page.dHour % 12 || 12)
                 from: Prefs.clock24h ? 0 : 1
@@ -354,8 +294,9 @@ Column {
                 digits: Prefs.clock24h ? 2 : 1
                 onMoved: v => page.dHour = Prefs.clock24h ? v : (v % 12) + (page.dHour >= 12 ? 12 : 0)
             }
-            Stepper { label: "Minute"; value: page.dMinute; from: 0; to: 59; onMoved: v => page.dMinute = v }
+            Stepper { live: !page.ntp; label: "Minute"; value: page.dMinute; from: 0; to: 59; onMoved: v => page.dMinute = v }
             Stepper {
+                live: !page.ntp
                 visible: !Prefs.clock24h
                 label: "AM / PM"
                 value: page.dHour >= 12 ? 1 : 0

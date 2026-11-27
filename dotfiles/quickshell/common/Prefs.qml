@@ -23,6 +23,10 @@ Singleton {
     // for a moment when the wallpaper changes, so the change is seen whole.
     readonly property bool reduceMotion: store.reduceMotion
     readonly property bool peekWallpaper: store.peekWallpaper
+    // Settings → Accessibility. The text scale is clamped: past 1.25 the panels clip.
+    readonly property real textScale: Math.max(1, Math.min(1.25, store.textScale))
+    readonly property int cursorSize: Math.max(16, Math.min(64, store.cursorSize))
+    readonly property bool highContrast: store.highContrast
     // Panels that don't open on touching their edge, only by key.
     readonly property var manualPanels: store.manualPanels
     // System notices turned off, by category (services/SystemNotices.qml).
@@ -46,7 +50,7 @@ Singleton {
     }
     // What a setting is before you change it (the JsonAdapter below), for the
     // "back to the default" buttons.
-    readonly property var defaults: ({ panelOpacity: 0.92, nightTemperature: 4000, nightFrom: 1200, nightTo: 420, nightScheduled: true })
+    readonly property var defaults: ({ panelOpacity: 0.85, nightTemperature: 4000, nightFrom: 1200, nightTo: 420, nightScheduled: true })
     function isDefault(key) {
         return JSON.stringify(store[key]) === JSON.stringify(defaults[key]);
     }
@@ -97,7 +101,10 @@ Singleton {
 
         JsonAdapter {
             id: store
-            property real panelOpacity: 0.92
+            property real panelOpacity: 0.85
+            property real textScale: 1
+            property int cursorSize: 20
+            property bool highContrast: false
             property bool railPeek: true
             property bool clock24h: true
             property bool introSeen: false

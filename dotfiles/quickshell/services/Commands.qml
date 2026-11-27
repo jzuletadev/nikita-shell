@@ -46,7 +46,7 @@ Singleton {
 
     function notify(title, body, icon, critical) {
         Quickshell.execDetached(["notify-send", "-a", "Desktop", "-i", icon || "dialog-information-symbolic",
-                                 "-u", critical ? "critical" : "normal", title, body]);
+                                 "-u", critical ? "critical" : "normal", "--", title, body]);
     }
 
     // A short word about something that just changed (SystemNotices): not kept in the

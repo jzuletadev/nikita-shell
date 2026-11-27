@@ -17,6 +17,7 @@ Column {
     StyledText {
         visible: section.title !== ""
         text: section.title
+        font.family: Theme.titleFamily
         leftPadding: Theme.spaceS
         color: Theme.muted
         font.pixelSize: Theme.textLabel

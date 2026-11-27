@@ -15,7 +15,6 @@ Column {
     property string qsVersion: ""
 
     Component.onCompleted: {
-        readSnapshots();
         SystemStats.loadMachine();
         version.running = true;
     }
@@ -50,9 +49,9 @@ Column {
             }
             StyledText {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Nikita Shell"
-                font.pixelSize: Theme.textDisplay
-                font.weight: Font.DemiBold
+                text: "nikita"
+                font.family: Theme.brandFamily
+                font.pixelSize: Theme.textHero
             }
             StyledText {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -169,59 +168,6 @@ Column {
                 visible: Updates.count > 0
                 text: "Update"
                 onClicked: Updates.install()
-            }
-        }
-    }
-
-    // ---- snapshots before updates (scripts/snapshots.sh), on a btrfs root ----
-    property var snap: null
-    function readSnapshots() {
-        snapStatus.running = true;
-    }
-    Process {
-        id: snapStatus
-        command: [Paths.script("snapshots.sh"), "status"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    page.snap = JSON.parse(text);
-                } catch (e) {
-                    page.snap = null;
-                }
-            }
-        }
-    }
-    property bool settingUp: false
-    Section {
-        title: "Snapshots"
-        visible: page.snap !== null && page.snap.btrfs
-        note: page.snap && page.snap.configured
-            ? "To put the system back as it was before an update: sudo snapper -c root undochange N..0, with N the \"pre\" snapshot. Your home folder isn't in them."
-            : "A way back from a bad update: a snapshot of the system before and after every pacman run, the last 10 kept. Setting it up asks for your password."
-        SettingRow {
-            icon: "drive-harddisk-symbolic"
-            title: page.snap && page.snap.configured ? "On: before and after every update" : "Off"
-            subtitle: {
-                const s = page.snap ? page.snap.snapshots : [];
-                if (!page.snap || !page.snap.configured)
-                    return "This system is on btrfs, so it can keep them.";
-                if (s.length === 0)
-                    return "None yet: the next update makes the first ones.";
-                const last = s[s.length - 1];
-                return s.length + " kept · the last, #" + last.number + ": " + (last.description || "snapshot") + " · " + last.date;
-            }
-            PillButton {
-                visible: page.snap !== null && !page.snap.configured
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Set up"
-                busy: page.settingUp
-                onClicked: {
-                    page.settingUp = true;
-                    Commands.runAsRoot([Paths.script("snapshots.sh"), "setup"], "Setting up snapshots", () => {
-                        page.settingUp = false;
-                        page.readSnapshots();
-                    });
-                }
             }
         }
     }

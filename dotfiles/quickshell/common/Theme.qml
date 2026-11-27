@@ -18,7 +18,10 @@ Singleton {
     // The two bases. ThemePanel.qml also uses them for its samples.
     readonly property var darkBase: ({ bg: "#141414", fg: "#e6e6e6", bad: "#e5534b", warn: "#d9a441" })
     readonly property var lightBase: ({ bg: "#f2f2f2", fg: "#1a1a1a", bad: "#c62f2a", warn: "#a86a00" })
-    readonly property var base: dark ? darkBase : lightBase
+    // Settings → Accessibility: pure black and white, stronger secondary tones and edges.
+    readonly property bool hc: Prefs.highContrast
+    readonly property var base: !hc ? (dark ? darkBase : lightBase)
+        : Object.assign({}, dark ? darkBase : lightBase, dark ? { bg: "#000000", fg: "#ffffff" } : { bg: "#ffffff", fg: "#000000" })
 
     // ---- colors (animated when the theme changes) ----
     property color bg: base.bg
@@ -37,31 +40,31 @@ Singleton {
     // Text: `muted` for secondary lines, `dim` for notes and hints. Both pass 4.5:1 on
     // `bg` and on `card`, in both themes. The light one needs less of `bg`: mid grays
     // read fainter on a light ground.
-    readonly property color muted: mix(fg, bg, dark ? 0.28 : 0.24)
-    readonly property color dim: mix(fg, bg, dark ? 0.44 : 0.34)
+    readonly property color muted: mix(fg, bg, hc ? 0.08 : dark ? 0.28 : 0.24)
+    readonly property color dim: mix(fg, bg, hc ? 0.16 : dark ? 0.44 : 0.34)
     // Never for text: scroll bars, a muted slider, an empty workspace's dot.
-    readonly property color faint: mix(fg, bg, 0.62)
+    readonly property color faint: mix(fg, bg, hc ? 0.4 : 0.62)
     readonly property color accent: fg          // no color: highlighted things use the text tone
     readonly property color accentText: bg
     readonly property color info: muted
 
     // ---- derived ----
-    readonly property color panel: alpha(bg, Prefs.panelOpacity)   // Settings → Appearance
+    readonly property color panel: alpha(bg, hc ? 1 : Prefs.panelOpacity)   // Settings → Appearance
     // Translucent, like `control`: a step above whatever is under them. Opaque, a card
     // vanished on a panel lit from behind by a bright window.
-    readonly property color card: alpha(fg, 0.07)            // cards inside a panel
-    readonly property color cardHover: alpha(fg, 0.13)       // hover over a card
+    readonly property color card: alpha(fg, hc ? 0.12 : 0.07)          // cards inside a panel
+    readonly property color cardHover: alpha(fg, hc ? 0.24 : 0.13)       // hover over a card
     // A button at rest: translucent, so it is one step above whatever it sits on
     // (a panel or a card). An opaque `card` vanished on a card.
-    readonly property color control: alpha(fg, 0.08)
+    readonly property color control: alpha(fg, hc ? 0.18 : 0.08)
     readonly property color accentSoft: mix(bg, accent, 0.22)
-    readonly property color divider: alpha(fg, 0.08)
+    readonly property color divider: alpha(fg, hc ? 0.4 : 0.08)
     // The edge of what floats over a picture (the lock card, your picture's frame):
     // the opposite tone, stronger in the light theme, where a wallpaper turns gray.
-    readonly property color rim: alpha(fg, dark ? 0.28 : 0.42)
+    readonly property color rim: alpha(fg, hc ? 0.85 : dark ? 0.28 : 0.42)
     // A panel's edge and the shadow around it (EdgePanel): what keeps a panel apart
     // from a window or wallpaper of its own tone. The shadow is laid down in passes.
-    readonly property color panelRim: alpha(fg, dark ? 0.13 : 0.17)
+    readonly property color panelRim: alpha(fg, hc ? 0.7 : dark ? 0.13 : 0.17)
     readonly property color panelShadow: Qt.rgba(0, 0, 0, dark ? 0.034 : 0.022)
 
     // ---- states (the same everywhere) ----
@@ -70,33 +73,44 @@ Singleton {
     // lighter with a thin ring and keeps its ink. On and hovered dims a little; a
     // dangerous one turns red. List rows only take `cardHover`.
     readonly property color hoverFill: mix(bg, fg, 0.17)
-    readonly property color hoverRing: alpha(fg, 0.30)
+    readonly property color hoverRing: alpha(fg, hc ? 0.85 : 0.30)
     readonly property color activeHover: mix(accent, bg, 0.18)
     // On red, the light one of the two, in both themes.
     readonly property color badInk: dark ? fg : bg
 
     // ---- typography ----
-    readonly property string fontFamily: "Adwaita Sans"
+    // The four font roles. To try a font, drop the file in assets/fonts and change its file
+    // name here: the shell reloads by itself. Each one falls back to Adwaita Sans if it
+    // fails to load. The login screen takes the files from install-greeter.sh.
+    readonly property string bodyFile: "Manrope-Variable.ttf"      // everything by default (StyledText)
+    readonly property string titleFile: "Manrope-Variable.ttf"     // page, section and panel titles
+    readonly property string clockFile: "Gugi-Regular.ttf"      // the big clocks (dashboard, lock, login)
+    readonly property string brandFile: "Righteous-Regular.ttf"    // the name, in Settings -> About
+    readonly property string fontFamily: family(bodyFont)
+    readonly property string titleFamily: family(titleFont)
+    readonly property string clockFamily: family(clockFont)
+    readonly property string brandFamily: family(brandFont)
+    function family(loader) {
+        return loader.status === FontLoader.Ready ? loader.name : "Adwaita Sans";
+    }
+    FontLoader { id: bodyFont; source: Paths.font(Theme.bodyFile) }
+    FontLoader { id: titleFont; source: Paths.font(Theme.titleFile) }
+    FontLoader { id: clockFont; source: Paths.font(Theme.clockFile) }
+    FontLoader { id: brandFont; source: Paths.font(Theme.brandFile) }
     readonly property string monoFamily: "JetBrainsMono Nerd Font"
     // Nerd Font icons (Glyph.qml). The "Propo" cut: in the plain one an icon is
     // wider than the cell it advances, so a centered one sits 2 px to the right.
     readonly property string glyphFamily: "JetBrainsMono Nerd Font Propo"
-    // BigClock: Oswald from assets/fonts, loaded here rather than installed.
-    readonly property string clockFamily: clockFont.status === FontLoader.Ready ? clockFont.name : fontFamily
-    FontLoader {
-        id: clockFont
-        source: "file://" + Paths.repo + "/assets/fonts/Oswald-Variable.ttf"
-    }
     // ---- type scale: every font size comes from here ----
-    readonly property int textCaption: 10    // times, counts, axis labels
-    readonly property int textSmall: 11      // subtitles, secondary lines
-    readonly property int textLabel: 12      // buttons, section labels, tooltips
-    readonly property int textBody: 13       // the default (StyledText)
-    readonly property int textLarge: 14      // row titles in Settings, text fields
-    readonly property int textTitle: 16      // card titles
-    readonly property int textHeading: 20    // a panel's big figure, dialog titles
-    readonly property int textDisplay: 28    // page titles, big numbers
-    readonly property int textHero: 44       // the one number a page is about
+    readonly property int textCaption: Math.round(10 * Prefs.textScale)    // times, counts, axis labels
+    readonly property int textSmall: Math.round(11 * Prefs.textScale)      // subtitles, secondary lines
+    readonly property int textLabel: Math.round(12 * Prefs.textScale)      // buttons, section labels, tooltips
+    readonly property int textBody: Math.round(13 * Prefs.textScale)       // the default (StyledText)
+    readonly property int textLarge: Math.round(14 * Prefs.textScale)      // row titles in Settings, text fields
+    readonly property int textTitle: Math.round(16 * Prefs.textScale)      // card titles
+    readonly property int textHeading: Math.round(20 * Prefs.textScale)    // a panel's big figure, dialog titles
+    readonly property int textDisplay: Math.round(28 * Prefs.textScale)    // page titles, big numbers
+    readonly property int textHero: Math.round(44 * Prefs.textScale)       // the one number a page is about
 
     // ---- spacing: a 4 px grid (2 only between stacked lines of text) ----
     readonly property int spaceXxs: 2

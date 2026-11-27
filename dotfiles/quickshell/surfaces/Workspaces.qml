@@ -147,6 +147,7 @@ EdgePanel {
 
             Logo {
                 anchors.centerIn: parent
+                mark: "arch"
                 size: 22
                 scale: logo.containsMouse ? 1.12 : 1
                 Behavior on scale { NumberAnimation { duration: Theme.msFast } }
@@ -173,7 +174,7 @@ EdgePanel {
                     // While switching, the workspace of the window you would pick.
                     readonly property bool isActive: modelData.id === (rail.holding && WindowSwitch.chosenWorkspace > 0 ? WindowSwitch.chosenWorkspace : rail.shownId)
                     readonly property bool hasWindows: modelData.toplevels.values.length > 0
-                    // 0 = the small hexagon, 1 = the big one (it overshoots: the bounce).
+                    // 0 = the dot, 1 = the shape (it overshoots: the bounce).
                     property real morph: isActive ? 1 : 0
                     Behavior on morph {
                         NumberAnimation {
@@ -201,26 +202,25 @@ EdgePanel {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: rail.goTo(modelData.id)
 
-                    // Solid if it has windows, hollow if it is empty.
-                    HexShape {
+                    Rectangle {
                         anchors.centerIn: parent
-                        height: 10
-                        width: Math.round(height * Theme.hexRatio)
+                        width: 7
+                        height: 7
+                        radius: width / 2
                         scale: Math.max(0, 1 - cell.morph) * (cell.containsMouse ? 1.3 : 1)
-                        fill: cell.hasWindows ? Theme.muted : "transparent"
-                        stroke: cell.hasWindows ? "transparent" : Theme.faint
-                        strokeWidth: cell.hasWindows ? 0 : 1.2
+                        color: cell.hasWindows ? Theme.muted : Theme.dim
+                        opacity: cell.hasWindows ? 1 : 0.55
+                        Behavior on color { ColorAnimation { duration: Theme.msNormal } }
                     }
 
-                    // Where you are: filled, as everything chosen.
-                    HexShape {
+                    ShapeMark {
                         anchors.centerIn: parent
-                        height: 16
-                        width: Math.round(height * Theme.hexRatio)
-                        fill: Theme.accent
+                        size: 17
+                        stroke: 1.6
+                        index: cell.modelData.id - 1
                         visible: cell.morph > 0.01
                         scale: cell.morph * cell.pop
-                        rotation: (1 - cell.morph * cell.pop) * -60
+                        rotation: (1 - cell.morph * cell.pop) * -90
                         opacity: Math.min(1, cell.morph * 2)
                     }
                 }

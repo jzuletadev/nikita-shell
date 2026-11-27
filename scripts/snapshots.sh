@@ -7,7 +7,10 @@
 # never takes your files back.
 #
 #   snapshots.sh status     JSON, no root: {"btrfs", "installed", "configured",
-#                           "snapshots": [{"number", "date", "description"}]}
+#                           "snapshots": [{"number", "type", "pre", "date", "description"}]}
+#   snapshots.sh changes A B
+#                           JSON, no root: what differs between snapshots A and B:
+#                           {"added", "removed", "changed", "kernel", "etc": [paths]}
 #   snapshots.sh setup      root: install snapper and snap-pac, make the "root"
 #                           config, keep 10, no hourly ones, and let you (the user
 #                           who ran sudo) list them without root
@@ -35,10 +38,29 @@ status)
         list=$(printf '%s' "$out" | python3 -I -c '
 import json, sys
 d = json.load(sys.stdin).get("root", [])
-print(json.dumps([{"number": s["number"], "date": s.get("date", ""), "description": s.get("description", "") or s.get("type", "")}
-                  for s in d if s.get("number", 0) > 0][-12:]))')
+print(json.dumps([{"number": s["number"], "type": s.get("type", "single"), "pre": s.get("pre-number"), "date": s.get("date", ""),
+                   "description": s.get("description", "") or s.get("type", "")}
+                  for s in d if s.get("number", 0) > 0][-30:]))')
     fi
     printf '{"btrfs": %s, "installed": %s, "configured": %s, "snapshots": %s}\n' "$btrfs" "$installed" "$configured" "$list"
+    ;;
+changes)
+    for n in "${2:-}" "${3:-}"; do
+        case "$n" in ''|*[!0-9]*) echo "usage: snapshots.sh changes A B" >&2; exit 2 ;; esac
+    done
+    out=$(snapper -c root status "$2..$3") || exit 1
+    printf '%s\n' "$out" | python3 -I -c '
+import json, sys
+r = {"added": 0, "removed": 0, "changed": 0, "kernel": False, "etc": []}
+for line in sys.stdin:
+    flags, _, path = line.rstrip("\n").partition(" ")
+    if not path:
+        continue
+    r["added" if flags[0] == "+" else "removed" if flags[0] == "-" else "changed"] += 1
+    r["kernel"] = r["kernel"] or path.startswith("/usr/lib/modules/")
+    if path.startswith("/etc/") and path != "/etc/ld.so.cache":
+        r["etc"].append(path)
+print(json.dumps(r))'
     ;;
 setup)
     need_root "$@"
@@ -60,7 +82,7 @@ undo)
     snapper -c root undochange "$n..0"
     ;;
 *)
-    echo "usage: snapshots.sh status | setup | undo N" >&2
+    echo "usage: snapshots.sh status | changes A B | setup | undo N" >&2
     exit 2
     ;;
 esac

@@ -39,6 +39,10 @@ Singleton {
     Component.onCompleted: Hyprland.dispatch('hl.dsp.submap("reset")')
     property string settingsPage: "network"
     property bool musicOpen: false
+    property bool clockOpen: false
+    property int clockTab: 0            // timer, alarms, stopwatch, reminders
+    property real reminderDay: 0        // the day chosen for a new reminder; 0 = today
+    property var reminderAsk: null      // { id }: change that one (0 = a new one); RemindersTab takes it
 
     // Peek a panel for a while: `who` is its name or "*" for all, `where` the
     // monitor ("" = the focused one).
@@ -161,6 +165,20 @@ Singleton {
         musicOpen = true;
     }
 
+    function openReminders(day, id) {
+        reminderDay = day;
+        openClock(3);
+        reminderAsk = { id: id };
+    }
+    // On `tab` (-1 = where it was).
+    function openClock(tab) {
+        if (tab >= 0)
+            clockTab = tab;
+        if (clockOpen)
+            Hyprland.dispatch('hl.dsp.focus({ window = "title:^Clock$" })');
+        clockOpen = true;
+    }
+
     IpcHandler {
         target: "nikita"
 
@@ -213,6 +231,14 @@ Singleton {
         }
         function music(): void {
             shellState.toggleMusic();
+        }
+        // clock timer | alarms | stopwatch | reminders ("" = the last one); again, it closes
+        function clock(tab: string): void {
+            const i = ["timer", "alarms", "stopwatch", "reminders"].indexOf(tab);
+            if (shellState.clockOpen && (i < 0 || i === shellState.clockTab))
+                shellState.clockOpen = false;
+            else
+                shellState.openClock(i);
         }
         // play-pause, next, previous
         function media(what: string): void {

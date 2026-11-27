@@ -41,18 +41,6 @@ PanelWindow {
     property real pop: 0            // the magnifier's circle appearing
     property real stretch: 0        // the circle becoming the field
 
-    // An app taking off: a few hexagons leave its row, like the rocket's exhaust.
-    property real trail: 0
-    property bool launching: false
-    property point trailFrom: Qt.point(0, 0)
-    readonly property var exhaust: [
-        { at: 0, size: 12, dx: 26, dy: 20 },
-        { at: 0.1, size: 9, dx: 48, dy: 30 },
-        { at: 0.18, size: 7, dx: 36, dy: 50 },
-        { at: 0.26, size: 6, dx: 70, dy: 52 },
-        { at: 0.34, size: 4, dx: 58, dy: 74 }
-    ]
-
     ParallelAnimation {
         id: openAnim
         NumberAnimation { target: root; property: "veil"; to: 1; duration: Theme.msNormal; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveSmooth }
@@ -64,8 +52,6 @@ PanelWindow {
     }
     ParallelAnimation {
         id: closeAnim
-        // Only an app makes the closing wait for it.
-        NumberAnimation { target: root; property: "trail"; from: 0; to: 1; duration: root.launching ? Theme.ms(420) : 0; easing.type: Easing.OutCubic }
         NumberAnimation { target: root; property: "veil"; to: 0; duration: Theme.ms(260); easing.type: Easing.InOutCubic }
         NumberAnimation { target: root; property: "stretch"; to: 0; duration: Theme.ms(170); easing.type: Easing.InCubic }
         SequentialAnimation {
@@ -87,7 +73,6 @@ PanelWindow {
     function open() {
         closeAnim.stop();
         afterClose = null;
-        launching = false;
         lastPointer = null;
         searchField.text = "";
         selected = 0;
@@ -237,11 +222,6 @@ PanelWindow {
         }
         if (it.kind === "action")
             afterClose = it.action.run;
-        if (it.kind === "app") {
-            const row = list.itemAtIndex(results.indexOf(it));
-            trailFrom = row ? row.mapToItem(null, 25, 24) : Qt.point(width / 2, searchBox.y + fieldHeight);
-            launching = true;
-        }
         ShellState.closeLauncher();
         if (it.kind === "settings")
             ShellState.openSettings(it.page);
@@ -262,23 +242,6 @@ PanelWindow {
     MouseArea {
         anchors.fill: parent
         onClicked: ShellState.closeLauncher()
-    }
-
-    Repeater {
-        model: root.launching ? root.exhaust : []
-
-        HexShape {
-            required property var modelData
-            readonly property real t: Math.max(0, Math.min(1, (root.trail - modelData.at) / (1 - modelData.at)))
-            z: 1
-            width: modelData.size
-            height: Math.round(width / Theme.hexRatio)
-            x: root.trailFrom.x - modelData.dx * t - width / 2
-            y: root.trailFrom.y + modelData.dy * t - height / 2
-            scale: 1 - 0.45 * t
-            opacity: t > 0 ? 1 - t : 0
-            fill: Theme.fg
-        }
     }
 
     // Anchored at the top so the field doesn't move as results grow.
@@ -396,7 +359,7 @@ PanelWindow {
                     Component.onCompleted: if (root.cascade) enter.start()
                     SequentialAnimation {
                         id: enter
-                        PauseAnimation { duration: res.index * 35 }
+                        PauseAnimation { duration: Math.max(0, res.index) * 35 }    // -1 while the row is being removed
                         NumberAnimation { target: res; property: "shift"; to: 0; duration: Theme.ms(220); easing.type: Easing.OutCubic }
                     }
 

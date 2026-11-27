@@ -62,6 +62,11 @@ check "Launcher ranking and calculator (tests/qml)" qml_tests
 check "GPU detection (tests/gpu-drivers.sh)" tests/gpu-drivers.sh
 check "Battery charge limit (tests/charge-limit.sh)" tests/charge-limit.sh
 check "Firewall, in a network of its own (tests/firewall.sh)" tests/firewall.sh
+check "Snapshots, with a fake snapper (tests/snapshots.sh)" tests/snapshots.sh
+check "Processes, on its own (tests/processes.sh)" tests/processes.sh
+check "Printers, with a fake CUPS (tests/printers.sh)" tests/printers.sh
+check "VPNs, with a fake nmcli (tests/vpn.sh)" tests/vpn.sh
+check "Text from the screen, with fakes (tests/ocr.sh)" tests/ocr.sh
 check "Script syntax" script_syntax
 check "Hyprland configs" hyprland_configs
 check "QML references (scripts/lint-qml.sh)" qml_lint

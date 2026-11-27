@@ -8,29 +8,23 @@
 // Enter and Space press, Left and Right move a slider. Escape clears the filter, then
 // leaves the control, then closes.
 //
-// It is a floating window sized to the screen, and a menu while floating: the pointer
-// and keys stay in it and a click on the bare desktop closes it. A click on another
-// window, another window opening or ALT+TAB tiles it instead (`docked`), beside what
-// you went to: then it is a window like any other and a narrow one keeps only the
-// sidebar's icons.
+// A floating window sized to the screen that behaves as a menu (common/MenuWindow);
+// tiled and narrow, it keeps only the sidebar's icons.
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Io
 import qs.common
 import qs.services
 import "../common/Fuzzy.js" as Fuzzy
 
-FloatingWindow {
+MenuWindow {
     id: win
 
     title: "Settings"
-    // Opaque: a window you read in. Transparency (Settings → Appearance) is for the panels.
-    color: Theme.bg
     implicitWidth: 1120
     implicitHeight: 720
-    // Floating it needs room for the sidebar and a page; tiled it takes what it is given.
-    minimumSize: docked ? Qt.size(420, 360) : Qt.size(900, 560)
+    // Floating it needs room for the sidebar and a page.
+    floatingMinimum: Qt.size(900, 560)
+    busy: ShellState.settingsWaiting
 
     // Sized once: a binding would resize it whenever focus changed monitor. Most of
     // the screen, so the sidebar's pages and the first page's rows show without scrolling.
@@ -47,79 +41,7 @@ FloatingWindow {
     readonly property bool narrow: width < 900
     readonly property bool dense: height < 940
 
-    // Closed from Hyprland (SUPER + Q) too: shell.qml unloads it.
-    onVisibleChanged: if (!visible) ShellState.settingsOpen = false
-
-    // ---- where it goes when you go elsewhere ----
-    // Like a menu: while it floats the pointer and the keys stay here, and the first
-    // click outside decides. On the bare desktop it closes; on another window it tiles
-    // itself next to it and lets the click through. A new window opening and ALT+TAB
-    // tile it too. Not the pointer just leaving it: with follow_mouse, Hyprland calls
-    // the window under the pointer the active one even while this holds the keys
-    // (measured), so "the active window changed" can't mean "you left". Not while
-    // it waits for something it opened elsewhere: the file chooser, the password
-    // dialog, or "Keep these display settings?". The launcher doesn't move it: it
-    // opens over it and gives the keys back.
-    readonly property bool waiting: ShellState.settingsWaiting || ShellState.authAsking || Monitors.asking
-    property bool docked: false
-    function dock() {
-        if (docked || waiting)
-            return;
-        docked = true;
-        Hyprland.dispatch('hl.dsp.window.float({ action = "unset", window = "title:^Settings$" })');
-    }
-    function lostFocus() {
-        if (!waiting && !docked)
-            probe.running = true;
-    }
-    // What is under the pointer: a window (tile beside it) or nothing (close).
-    Process {
-        id: probe
-        command: [Paths.script("pointer-target.py")]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (ShellState.launcherScreen !== "" || ShellState.switcherScreen !== "")
-                    return;
-                // "self": the pointer is over Settings, so the grab was lost by itself
-                // (windows coming back); take it again.
-                if (text.trim() === "self")
-                    grab.rearm();
-                else if (text.trim() !== "")
-                    win.dock();
-                else if (!win.waiting)
-                    ShellState.settingsOpen = false;
-            }
-        }
-    }
-    HyprlandFocusGrab {
-        id: grab
-        windows: [win]
-        property bool off: false
-        active: win.visible && !win.waiting && !win.docked && ShellState.launcherScreen === "" && !off
-        onCleared: win.lostFocus()
-        function rearm() {
-            off = true;
-            Qt.callLater(() => off = false);
-        }
-    }
-    Connections {
-        target: Hyprland
-        // "address,workspace,class,title": Settings opening is one too.
-        function onRawEvent(ev) {
-            if (ev.name !== "openwindow")
-                return;
-            const f = ev.data.split(",");
-            if (!(f[2] === "org.quickshell" && f.slice(3).join(",") === win.title))
-                win.dock();
-        }
-    }
-    Connections {
-        target: ShellState
-        function onSwitcherScreenChanged() {
-            if (ShellState.switcherScreen !== "")
-                win.dock();
-        }
-    }
+    onDismissed: ShellState.settingsOpen = false
 
     readonly property var pages: SettingsPages.list
     readonly property var current: pages.find(p => p.id === ShellState.settingsPage) ?? pages[0]
@@ -375,6 +297,7 @@ FloatingWindow {
                 y: 24
                 x: 4
                 text: win.current.title
+                font.family: Theme.titleFamily
                 font.pixelSize: Theme.textDisplay
                 font.weight: Font.DemiBold
             }

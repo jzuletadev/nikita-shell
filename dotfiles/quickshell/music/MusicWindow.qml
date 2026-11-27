@@ -7,13 +7,11 @@ import Quickshell
 import qs.common
 import qs.services
 
-FloatingWindow {
+MenuWindow {
     id: win
 
     title: "Music"
-    // Opaque: a window you read in. Transparency (Settings → Appearance) is for the panels.
-    color: Theme.bg
-    minimumSize: Qt.size(820, 560)
+    floatingMinimum: Qt.size(820, 560)
 
     Component.onCompleted: {
         const s = Quickshell.screens.find(x => x.name === ShellState.focusedScreen()) ?? Quickshell.screens[0];
@@ -21,7 +19,7 @@ FloatingWindow {
         implicitHeight = Math.round(Math.min(740, s.height * 0.72));
         Music.scan();
     }
-    onVisibleChanged: if (!visible) ShellState.musicOpen = false
+    onDismissed: ShellState.musicOpen = false
 
     // ---- what is shown: the library or a playlist ----
     property string view: ""            // "" = the whole library
@@ -57,7 +55,7 @@ FloatingWindow {
             id: side
             x: 16
             y: 16
-            width: 270
+            width: win.width < 820 ? 200 : 270      // tiled and narrow
             height: parent.height - 32 - (player.visible ? player.height + 12 : 0)
 
             Row {
@@ -68,6 +66,7 @@ FloatingWindow {
                     width: parent.width - rescan.width
                     height: parent.height
                     text: "Music"
+                    font.family: Theme.titleFamily
                     font.pixelSize: Theme.textHeading
                     font.weight: Font.Bold
                 }
@@ -296,6 +295,7 @@ FloatingWindow {
                     StyledText {
                         width: parent.width
                         text: win.view === "" ? "All songs" : win.view
+                        font.family: Theme.titleFamily
                         font.pixelSize: Theme.textHeading
                         font.weight: Font.Bold
                     }
