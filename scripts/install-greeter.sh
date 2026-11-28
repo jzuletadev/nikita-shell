@@ -33,7 +33,10 @@ cp -rL "$REPO/system/greetd" "$DEST.new/system/"
 chmod -R u=rwX,go=rX "$DEST.new"
 rm -rf "$DEST"
 mv "$DEST.new" "$DEST"
-runuser -u "$OWNER" -- env -u HYPRLAND_INSTANCE_SIGNATURE \
+# Even checking a config, Hyprland wants XDG_RUNTIME_DIR, which sudo drops: lend it one.
+runtime=$(runuser -u "$OWNER" -- mktemp -d)
+trap 'rm -rf "$runtime"' EXIT
+runuser -u "$OWNER" -- env -u HYPRLAND_INSTANCE_SIGNATURE XDG_RUNTIME_DIR="$runtime" \
     Hyprland --verify-config --config "$DEST/system/greetd/hyprland.lua" >/dev/null ||
     { echo "system/greetd/hyprland.lua has errors: nothing switched" >&2; exit 1; }
 
