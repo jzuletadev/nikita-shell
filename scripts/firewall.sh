@@ -23,7 +23,7 @@
 #     machines on it are trusted (docker0, br-*, virbr*, podman*).
 #   * Always let in: answers to what this computer asked for, ping, what IPv6 and
 #     DHCP need, names on the local network (mDNS) and answers to device discovery
-#     (Chromecast, DLNA).
+#     (Chromecast, DLNA; scanners and printers over WS-Discovery).
 #   * SSH, when allowed, takes 20 new connections a minute from one address: enough
 #     for you, slow for someone guessing passwords. Keys only is still the fix.
 #   * Docker publishes container ports around any input rule (it forwards them): a
@@ -137,6 +137,7 @@ table inet nikita_firewall {
         ip daddr 224.0.0.251 udp dport 5353 accept comment "names on the local network (mDNS)"
         ip6 daddr ff02::fb udp dport 5353 accept comment "names on the local network (mDNS)"
         udp sport 1900 udp dport >= 1024 meta pkttype unicast limit rate 4/second burst 20 packets accept comment "answers to device discovery (Chromecast, DLNA)"
+        udp sport 3702 udp dport >= 1024 meta pkttype unicast limit rate 4/second burst 20 packets accept comment "answers to scanner and printer discovery (WS-Discovery)"
 
         # ---- let in with `firewall.sh allow`
 EOF

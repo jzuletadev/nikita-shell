@@ -8,7 +8,7 @@ import qs.settings
 Item {
     id: tab
 
-    readonly property var week: [[1, "Mo"], [2, "Tu"], [3, "We"], [4, "Th"], [5, "Fr"], [6, "Sa"], [0, "Su"]]
+    readonly property var week: [[0, "Su"], [1, "Mo"], [2, "Tu"], [3, "We"], [4, "Th"], [5, "Fr"], [6, "Sa"]]
     readonly property var repeats: [
         { label: "Once", value: "once", days: [] },
         { label: "Every day", value: "daily", days: [1, 2, 3, 4, 5, 6, 0] },

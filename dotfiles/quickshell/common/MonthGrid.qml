@@ -1,6 +1,6 @@
 // ~/nikita-shell/dotfiles/quickshell/common/MonthGrid.qml
 //
-// A month, Monday first (dashboard, Clock window). Today is a filled circle, the
+// A month, Sunday first (dashboard, Clock window). Today is a filled circle, the
 // chosen day a ring; a dot marks the days in `marked`.
 import QtQuick
 import qs.common
@@ -19,7 +19,7 @@ Item {
     readonly property int month: ((monthIndex % 12) + 12) % 12
     readonly property var days: {
         const first = new Date(year, month, 1);
-        const start = (first.getDay() + 6) % 7;       // Monday first
+        const start = first.getDay();                 // Sunday first, as Date counts
         const v = [];
         for (let i = 0; i < 42; i++) {
             const d = new Date(year, month, 1 - start + i);
@@ -76,7 +76,7 @@ Item {
             readonly property real itemHeight: (parent.height - 28 - 4 - 18) / (cal.days.length / 7)
 
             Repeater {
-                model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+                model: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
                 StyledText {
                     required property string modelData
                     width: dayGrid.cell

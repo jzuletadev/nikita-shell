@@ -72,9 +72,14 @@ cd ~/nikita-shell && git pull
 The panels open when the pointer touches a screen edge or corner.
 
 In app search, a sum shows its result (`2*(3+4)^2`, Enter copies it) and `:` searches emoji (`:smile`).
+The bottom-left corner keeps what you copied: a click pastes it where you were typing (and it stays
+copied for Ctrl+V), a right click only copies it. In app search, `;` searches the same list.
+The dashboard's Processes tab weighs your programs against the whole computer and closes them;
+its "At startup" list turns off what starts by itself (Steam, AnyDesk, Docker…), never the system's own.
 Settings → Display has night light, the monitor layout (drag them, then apply) and the main display: SUPER + 1
 is on it and the session starts there, the others get workspaces 2, 3…. An amber mark at the
-bottom shows while an app uses your microphone, camera or screen; the tray says which. The Power corner
+bottom shows while an app uses your camera or screen; the tray says which. An app listening to the
+microphone puts an amber dot on its button in Quick Actions instead. The Power corner
 counts package updates and opens a terminal to install them. The battery warns at 20 % and 5 %.
 
 Settings → Keyboard, Shortcuts and Mouse & touchpad change layouts, key repeat, every shortcut (click it, press

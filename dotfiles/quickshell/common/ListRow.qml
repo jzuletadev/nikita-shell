@@ -8,6 +8,7 @@ Rectangle {
 
     property string icon: ""
     property string appIcon: ""
+    property string appInitial: ""      // an appIcon that doesn't exist: this letter in a hexagon
     property string title: ""
     property string subtitle: ""
     property bool active: false          // the one in use (connected network, active theme...)
@@ -59,6 +60,7 @@ Rectangle {
         x: 10
         anchors.verticalCenter: parent.verticalCenter
         name: f.appIcon
+        initial: f.appInitial
         size: 22
     }
 

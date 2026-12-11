@@ -1,7 +1,11 @@
 // ~/nikita-shell/dotfiles/quickshell/services/Privacy.qml
 //
-// Who is using the microphone, the camera or your screen right now, from PipeWire:
-// the amber mark at the bottom (PrivacyMark) and the tray say so.
+// Who is using the microphone, the camera or your screen right now, from PipeWire.
+// The camera and the screen: the amber mark at the bottom (PrivacyMark) and the
+// tray say so. The microphone only marks its own button in Quick Actions: an app
+// in a call keeps it open the whole call, its own mute button included (PipeWire
+// can't tell an app that ignores what it hears), and a mark on every screen that
+// long is noise, in a game too.
 //
 //   * Microphone: an app's capture stream linked to a real input (a sink's monitor,
 //     the desktop's own sound, doesn't count).
@@ -62,6 +66,8 @@ Singleton {
     readonly property var camera: users.camera
     readonly property var screen: users.screen
     readonly property bool inUse: mic.length > 0 || camera.length > 0 || screen.length > 0
+    // What the mark at the bottom and the tray show: seen, not only heard.
+    readonly property bool watching: camera.length > 0 || screen.length > 0
 
     // "Microphone: Brave, Discord" lines, for tips.
     readonly property string summary: [

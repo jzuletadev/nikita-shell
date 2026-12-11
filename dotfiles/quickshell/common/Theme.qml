@@ -82,10 +82,10 @@ Singleton {
     // The four font roles. To try a font, drop the file in assets/fonts and change its file
     // name here: the shell reloads by itself. Each one falls back to Adwaita Sans if it
     // fails to load. The login screen takes the files from install-greeter.sh.
-    readonly property string bodyFile: "Manrope-Variable.ttf"      // everything by default (StyledText)
-    readonly property string titleFile: "Manrope-Variable.ttf"     // page, section and panel titles
-    readonly property string clockFile: "Gugi-Regular.ttf"      // the big clocks (dashboard, lock, login)
-    readonly property string brandFile: "Righteous-Regular.ttf"    // the name, in Settings -> About
+    readonly property string bodyFile: "Manrope-Variable.ttf"       // everything by default (StyledText)
+    readonly property string titleFile: "Oswald-Regular.ttf"    // page, section and panel titles
+    readonly property string clockFile: "Anton-Regular.ttf"         // the big clocks (dashboard, lock, login)
+    readonly property string brandFile: "Knewave-Regular.ttf"       // the name, in Settings -> About
     readonly property string fontFamily: family(bodyFont)
     readonly property string titleFamily: family(titleFont)
     readonly property string clockFamily: family(clockFont)

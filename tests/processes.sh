@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # ~/nikita-shell/tests/processes.sh
 #
-# processes.py on processes of its own: it only ever signals the ones it started.
+# processes.py on processes of its own: it only ever signals the ones it started,
+# never lists or signals what the session stands on, and reports the whole computer.
 
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -20,11 +21,16 @@ cp /usr/bin/sleep "$tmp/pipewire"            # a protected name
 "$tmp/pipewire" 60 & b=$!
 
 line=$(timeout 10 "$p" | head -n 1)
-check listed "True False" "$(printf '%s' "$line" | python3 -I -c '
+check listed "True False False True" "$(printf '%s' "$line" | python3 -I -c '
 import json, sys
-g = {x["name"]: x for x in json.load(sys.stdin)["processes"]}
-# Only the top of each list is printed: a sleeper may be too small to be in it.
-print(all({"key", "name", "cpu", "mem", "protected", "pids"} <= set(x) for x in g.values()), len(g) == 0)')"
+d = json.load(sys.stdin)
+g = {x["name"]: x for x in d["processes"]}
+s = d["system"]
+# Only the top of each list is printed: a sleeper may be too small to be in it. The
+# protected one (and the shell, the compositor...) never is.
+print(all({"key", "name", "cpu", "mem", "pids"} <= set(x) for x in g.values()), len(g) == 0,
+      any(n in g for n in ("pipewire", "qs", "Hyprland")),
+      0 <= s["cpu"] <= 100 and 0 < s["memUsed"] < s["memTotal"] and s["cores"] > 0)')"
 
 "$p" close "$a:1" ; check "other start time" 0 $?
 kill -0 "$a"; check "left alone" 0 $?

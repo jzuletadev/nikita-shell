@@ -65,7 +65,9 @@ cups
 cups-pk-helper
 avahi
 nss-mdns
+sane
 sane-airscan
+ipp-usb
 simple-scan
 system-config-printer
 polkit

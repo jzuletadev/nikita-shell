@@ -1,4 +1,8 @@
 // ~/nikita-shell/dotfiles/quickshell/surfaces/Clipboard.qml
+//
+// The clipboard history (services/ClipHistory.qml), in the bottom-left corner. A
+// click pastes the text where you were typing and leaves it copied; a right click
+// only copies it.
 
 import QtQuick
 import qs.common
@@ -123,10 +127,16 @@ EdgePanel {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        ClipHistory.copy(row.modelData);
-                        board.copied = row.modelData;
-                        forgetTimer.restart();
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: ev => {
+                        if (ev.button === Qt.RightButton) {
+                            ClipHistory.copy(row.modelData);
+                            board.copied = row.modelData;
+                            forgetTimer.restart();
+                            return;
+                        }
+                        board.close();
+                        ClipHistory.paste(row.modelData);
                     }
                 }
                 PillButton {

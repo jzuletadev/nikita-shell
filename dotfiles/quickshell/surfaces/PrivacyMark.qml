@@ -1,8 +1,9 @@
 // ~/nikita-shell/dotfiles/quickshell/surfaces/PrivacyMark.qml
 //
-// An amber notch at the bottom while an app uses the microphone, the camera or
-// your screen (services/Privacy.qml); the tray, right above it, says who. Beside
-// the red recording mark when both show.
+// An amber notch at the bottom while an app uses the camera or your screen
+// (services/Privacy.qml); the tray, right above it, says who. Beside the red
+// recording mark when both show. The microphone marks its button in Quick Actions
+// instead.
 
 import QtQuick
 import qs.common
@@ -20,5 +21,5 @@ EdgePanel {
     depth: 7
     inset: 0
     panelColor: Theme.warn
-    pinned: Privacy.inUse && !trayOpen
+    pinned: Privacy.watching && !trayOpen
 }

@@ -97,10 +97,10 @@ EdgePanel {
             }
         }
 
-        // Who uses the microphone, the camera or the screen (services/Privacy.qml).
+        // Who uses the camera or the screen (services/Privacy.qml). The microphone
+        // shows on its button in Quick Actions.
         Repeater {
             model: [
-                { what: "Microphone", icon: "microphone-sensitivity-high-symbolic", apps: Privacy.mic, page: "sound" },
                 { what: "Camera", icon: "camera-web-symbolic", apps: Privacy.camera, page: "" },
                 { what: "Screen", icon: "screen-shared-symbolic", apps: Privacy.screen, page: "" }
             ].filter(u => u.apps.length > 0)

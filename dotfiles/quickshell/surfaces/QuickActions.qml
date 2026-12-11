@@ -143,13 +143,33 @@ EdgePanel {
                 onClicked: adapter.enabled = !adapter.enabled
                 onRightClicked: qa.openSettings("bluetooth")
             }
+            // An app listening (services/Privacy.qml) puts an amber dot on it, only
+            // while the microphone is on: muted here, nobody hears anything.
             PillButton {
+                id: micButton
+                readonly property bool heard: !Audio.micMuted && Privacy.mic.length > 0
                 icon: Audio.micMuted ? "microphone-sensitivity-muted-symbolic" : "microphone-sensitivity-high-symbolic"
                 active: !Audio.micMuted
                 interactive: Audio.source !== null
-                tip: (Audio.micMuted ? "Microphone (muted)" : "Microphone") + "\nRight click: sound settings"
+                tip: (Audio.micMuted ? "Microphone (muted)" : "Microphone")
+                    + (heard ? "\nIn use: " + Privacy.mic.join(", ") : "") + "\nRight click: sound settings"
                 onClicked: Audio.toggleMic()
                 onRightClicked: qa.openSettings("sound")
+
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    width: 9
+                    height: 9
+                    radius: width / 2
+                    color: Theme.warn
+                    border.width: 2
+                    border.color: Theme.bg
+                    opacity: micButton.heard ? 1 : 0
+                    scale: micButton.heard ? 1 : 0.4
+                    Behavior on opacity { NumberAnimation { duration: Theme.msFast } }
+                    Behavior on scale { NumberAnimation { duration: Theme.msFast } }
+                }
             }
             // The style in use: its icon and its name, and the click switches to the
             // other. Not filled in either: neither style is "on", and so the pointer

@@ -91,6 +91,7 @@ echo ssh > "$FIREWALL_ETC/firewall.allow"
 "$SCRIPT" install || { echo "FAIL firewall.sh install (simulated)"; exit 1; }
 check "the service file runs nft on the rules" yes grep -q "ExecStart=/usr/bin/nft -f $FIREWALL_ETC/firewall.nft" "$FIREWALL_UNITS/nikita-firewall.service"
 check "stopping it deletes only its own table" yes grep -q "ExecStop=/usr/bin/nft destroy table inet nikita_firewall" "$FIREWALL_UNITS/nikita-firewall.service"
+check "scanners found over WS-Discovery can answer" yes grep -q 'udp sport 3702 udp dport >= 1024 meta pkttype unicast' "$FIREWALL_ETC/firewall.nft"
 check "a name it doesn't know is refused" no "$SCRIPT" allow everything
 check "a port out of range is refused" no "$SCRIPT" allow 70000/tcp
 "$SCRIPT" allow 5000-5010/udp

@@ -7,9 +7,15 @@ pragma Singleton
 
 // Pinned texts stay on top and survive "Clear the history". The file holds entries and
 // pinned (an older one is just the entries).
+//
+// paste(t): what the panel and the launcher do with a chosen text. It is copied (so
+// Ctrl+V gives it again later) and pasted into the window that has the keyboard:
+// Hyprland sends that window the paste keys (send_shortcut), Ctrl+Shift+V for a
+// terminal (its Ctrl+V reaches the program inside as a raw ^V), Ctrl+V for the rest. With no window focused it is only copied.
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import qs.common
 
@@ -33,6 +39,48 @@ Singleton {
 
     function copy(t) {
         Commands.run(["wl-copy", "--", t], "Copying");
+    }
+
+    // Terminals paste with Ctrl+Shift+V: their Ctrl+V is a key for the program inside.
+    readonly property var terminals: ["kitty", "foot", "footclient", "Alacritty", "org.wezfurlong.wezterm",
+        "com.mitchellh.ghostty", "org.gnome.Console", "org.gnome.Terminal", "gnome-terminal-server",
+        "org.kde.konsole", "konsole", "xterm", "XTerm", "st", "st-256color", "tilix", "com.gexperts.Tilix"]
+    // The window is asked of Hyprland at the moment of pasting (activewindow): the
+    // shell's own idea of it (activeToplevel) can lag behind the panel closing or
+    // lack its class, and a terminal took Ctrl+V. The keys go to that very window.
+    property string pasteMods: ""
+    property string pasteTo: ""
+    function paste(t) {
+        // wl-copy returns once the text is on the clipboard: then the window, then the keys.
+        Commands.run(["wl-copy", "--", t], "Copying", code => {
+            if (code === 0)
+                focused.running = true;
+        });
+    }
+    Process {
+        id: focused
+        command: ["hyprctl", "activewindow", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let w = null;
+                try {
+                    w = JSON.parse(text);
+                } catch (e) {}
+                if (!w || !w.address)
+                    return;                              // no window: only copied
+                const terminal = clip.terminals.indexOf(w.class) >= 0 || clip.terminals.indexOf(w.initialClass) >= 0;
+                clip.pasteMods = terminal ? "CTRL SHIFT" : "CTRL";
+                clip.pasteTo = w.address;
+                pasteTimer.restart();
+            }
+        }
+    }
+    // A moment for the window to see the new clipboard (and the keyboard to come
+    // back from the launcher) before it is asked to paste.
+    Timer {
+        id: pasteTimer
+        interval: 150
+        onTriggered: Hyprland.dispatch(`hl.dsp.send_shortcut({ mods = "${clip.pasteMods}", key = "V", window = "address:${clip.pasteTo}" })`)
     }
 
     function remove(t) {

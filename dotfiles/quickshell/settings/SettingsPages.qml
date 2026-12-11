@@ -14,7 +14,7 @@ Singleton {
         { id: "sound", group: 0, title: "Sound", subtitle: "Volume, devices, apps", icon: "audio-volume-high-symbolic", keys: "audio speakers microphone output input mute" },
         { id: "display", group: 0, title: "Display", subtitle: "Brightness, monitors", icon: "video-display-symbolic", keys: "screen resolution refresh scale" },
         { id: "power", group: 0, title: "Power", subtitle: "Battery, mode, idle", icon: "battery-level-80-symbolic", keys: "performance saver profile suspend lock awake sleep" },
-        { id: "printers", group: 0, title: "Printers", subtitle: "Printing, scanning", icon: "printer-symbolic", keys: "printer print scanner scan cups queue impresora imprimir escaner" },
+        { id: "printers", group: 0, title: "Printers & scanners", subtitle: "Printing, scanning", icon: "printer-symbolic", keys: "printer print scanner scan cups sane escl queue impresora imprimir escaner escanear" },
         { id: "appearance", group: 1, title: "Appearance", subtitle: "Wallpaper, picture, theme", icon: "preferences-color-symbolic", keys: "dark light wallpaper background transparency blur picture photo avatar profile face user account" },
         { id: "panels", group: 1, title: "Panels", subtitle: "Edges, workspaces", icon: "view-grid-symbolic", keys: "dashboard tray clipboard rail hover touch corner" },
         { id: "notifications", group: 1, title: "Notifications", subtitle: "Do not disturb, history", icon: "preferences-system-notifications-symbolic", keys: "dnd toasts" },

@@ -29,7 +29,10 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "nikita-launcher"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    // Let go of the keyboard as soon as it starts closing, not after the animation:
+    // the window behind gets it back at once (a paste from the clipboard needs that,
+    // services/ClipHistory.qml).
+    WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // From Sizes.qml.
     readonly property real boxWidth: m.searchWidth
@@ -172,7 +175,7 @@ PanelWindow {
                 .sort((x, y) => y[0] - x[0])
                 .slice(0, 40)
                 .map(x => ({ kind: "clip", id: "clip:" + x[1], name: x[1].replace(/\s+/g, " ").trim().slice(0, 90),
-                             subtitle: (ClipHistory.pinned.indexOf(x[1]) >= 0 ? "Pinned · " : "") + "Enter copies it",
+                             subtitle: (ClipHistory.pinned.indexOf(x[1]) >= 0 ? "Pinned · " : "") + "Enter pastes it",
                              icon: ClipHistory.pinned.indexOf(x[1]) >= 0 ? "view-pin-symbolic" : "edit-paste-symbolic", value: x[1] }));
         }
         const sum = Calc.evaluate(q);
@@ -215,9 +218,15 @@ PanelWindow {
         }
         if (it.kind !== "calc" && it.kind !== "clip")
             Frecency.used(it.id);
-        if (it.kind === "calc" || it.kind === "emoji" || it.kind === "clip") {
+        // A text from the history goes where you were typing (and stays copied).
+        if (it.kind === "clip") {
             ShellState.closeLauncher();
-            Commands.run(["wl-copy", "--", it.value], "Copying " + ({ calc: "the result", emoji: "the emoji", clip: "it" })[it.kind]);
+            ClipHistory.paste(it.value);
+            return;
+        }
+        if (it.kind === "calc" || it.kind === "emoji") {
+            ShellState.closeLauncher();
+            Commands.run(["wl-copy", "--", it.value], "Copying " + ({ calc: "the result", emoji: "the emoji" })[it.kind]);
             return;
         }
         if (it.kind === "action")
