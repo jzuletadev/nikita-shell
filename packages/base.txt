@@ -60,7 +60,6 @@ tesseract-data-spa
 pacman-contrib
 gnome-keyring
 nftables
-# Printing and scanning (scripts/printers.sh sets them up)
 cups
 cups-pk-helper
 avahi
